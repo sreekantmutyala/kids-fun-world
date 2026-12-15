@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#6554d9">
+  <meta name="description" content="A playful offline learning game for young children.">
+  <title>Kids Fun World</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="mascots" aria-hidden="true"><span>🦁</span><span>🐼</span><span>🐵</span></div>
+      <p class="eyebrow">PLAY • LEARN • GROW</p>
+      <h1>Kids Fun World!</h1>
+      <p class="tagline">Big fun for little learners</p>
+      <div class="score-row"><span>⭐ Stars: <b id="starCount">0</b></span><span>🏅 <b id="levelName">Beginner</b></span></div>
+    </header>
+
+    <section class="section">
+      <div class="section-heading"><div><p class="eyebrow">PICK A WORLD</p><h2>What shall we learn?</h2></div><span class="heading-icon">🎮</span></div>
+      <div class="game-grid" id="gameMenu">
+        <button class="game-card active" data-game="animals"><span class="card-emoji">🦁</span><b>Animals</b><small>Meet amazing animals</small></button>
+        <button class="game-card" data-game="numbers"><span class="card-emoji">🔢</span><b>Numbers</b><small>Count from 1 to 10</small></button>
+        <button class="game-card" data-game="colors"><span class="card-emoji">🌈</span><b>Colours</b><small>Explore bright colours</small></button>
+        <button class="game-card" data-game="letters"><span class="card-emoji">🔤</span><b>ABC</b><small>Learn your letters</small></button>
+        <button class="game-card" data-game="fruits"><span class="card-emoji">🍎</span><b>Fruits</b><small>Yummy fruit names</small></button>
+        <button class="game-card" data-game="vehicles"><span class="card-emoji">🚗</span><b>Vehicles</b><small>Things that go</small></button>
+      </div>
+    </section>
+
+    <section class="lesson panel" aria-live="polite">
+      <div class="section-heading"><div><p class="eyebrow">LOOK AND LISTEN</p><h2 id="lessonTitle">Animal friends</h2></div><span class="heading-icon">✨</span></div>
+      <div class="character-stage"><div class="sparkle s1">✦</div><div class="character" id="lessonPicture">🦁</div><div class="sparkle s2">✧</div></div>
+      <h3 id="lessonName">Lion</h3>
+      <p class="phonetic" id="lessonHint">A lion is a big wild cat.</p>
+      <div class="voice-row"><button class="button primary" id="speakWord">🔊 Hear the word</button><button class="button secondary" id="speakSentence">🗣️ Hear a sentence</button></div>
+      <div class="step-row"><button class="button quiet" id="previousLesson">← Back</button><span id="lessonPosition">1 / 8</span><button class="button green" id="nextLesson">Next →</button></div>
+    </section>
+
+    <section class="quiz panel">
+      <div class="section-heading"><div><p class="eyebrow">LET'S PLAY</p><h2>Quick quiz</h2></div><span class="heading-icon">🧠</span></div>
+      <p class="question" id="question">Which one is a lion?</p>
+      <div class="answer-grid" id="answers"></div>
+      <p class="feedback" id="feedback" role="status">Tap the right answer!</p>
+      <button class="button orange full" id="nextQuestion">Next question →</button>
+    </section>
+
+    <section class="reward panel">
+      <div class="reward-art">🏆 ⭐ 🎁</div><h2>My star collection</h2>
+      <p>Every correct answer earns a star!</p>
+      <div class="stars" id="starDisplay">☆ ☆ ☆ ☆ ☆</div>
+    </section>
+
+    <footer><p>Made for curious little minds 💜</p><p class="offline-note" id="offlineStatus">Checking offline mode…</p><button class="button quiet" id="stopVoice">🔇 Stop voice</button></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
