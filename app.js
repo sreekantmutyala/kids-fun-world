@@ -1,3 +1,6 @@
+import { Capacitor } from "@capacitor/core";
+import { TextToSpeech } from "@capacitor-community/text-to-speech";
+
 const lessons={
  animals:{title:"Animal friends",items:[["🦁","Lion","A lion is a big wild cat."],["🐘","Elephant","An elephant has a long trunk."],["🐵","Monkey","A monkey likes to climb."],["🐶","Dog","A dog can be a friendly pet."],["🐱","Cat","A cat says meow."],["🐯","Tiger","A tiger has stripes."],["🐰","Rabbit","A rabbit has long ears."],["🐼","Panda","A panda loves to eat bamboo."]]},
  numbers:{title:"Number time",items:[["1️⃣","One","One is the first number."],["2️⃣","Two","Two eyes help us see."],["3️⃣","Three","A triangle has three sides."],["4️⃣","Four","A car has four wheels."],["5️⃣","Five","We have five fingers on one hand."],["6️⃣","Six","Six comes after five."],["7️⃣","Seven","Seven days make a week."],["8️⃣","Eight","An octopus has eight arms."],["9️⃣","Nine","Nine comes before ten."],["🔟","Ten","We can count to ten!"]]},
@@ -8,8 +11,30 @@ const lessons={
 };
 let game="animals",lessonIndex=0,questionIndex=0,stars=0,answered=false;
 const $=id=>document.getElementById(id);
-function say(text){if(!("speechSynthesis" in window)){setFeedback("Voice is not available in this browser.");return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="en-IN";utterance.rate=.86;utterance.pitch=1.12;const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==="en-IN")||voices.find(v=>v.lang.startsWith("en"));if(voice)utterance.voice=voice;speechSynthesis.speak(utterance)}
 function setFeedback(text){$("feedback").textContent=text}
+async function say(text){
+ if(!text)return;
+ try{
+  if(Capacitor.isNativePlatform()){
+   await TextToSpeech.stop();
+   await TextToSpeech.speak({text,lang:"en-IN",rate:0.88,pitch:1.08,volume:1.0,queueStrategy:0});
+   return;
+  }
+ }catch(error){console.warn("Native text-to-speech failed; trying browser voice.",error)}
+ if("speechSynthesis" in window && "SpeechSynthesisUtterance" in window){
+  try{
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(text);
+   utterance.lang="en-IN";utterance.rate=0.88;utterance.pitch=1.08;utterance.volume=1;
+   const voices=window.speechSynthesis.getVoices();
+   const voice=voices.find(v=>v.lang.toLowerCase()==="en-in")||voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+   if(voice)utterance.voice=voice;
+   window.speechSynthesis.speak(utterance);
+   return;
+  }catch(error){console.error("Browser speech failed.",error)}
+ }
+ setFeedback("Voice is unavailable. Please install or enable an English text-to-speech voice in Android Settings.");
+}
 function currentItems(){return lessons[game].items}
 function renderLesson(){const item=currentItems()[lessonIndex];$("lessonTitle").textContent=lessons[game].title;$("lessonPicture").textContent=item[0];$("lessonName").textContent=item[1];$("lessonHint").textContent=item[2];$("lessonPosition").textContent=(lessonIndex+1)+" / "+currentItems().length}
 function renderQuiz(){
@@ -20,13 +45,13 @@ function renderQuiz(){
  setFeedback("Tap the right answer!");
 }
 function chooseAnswer(button,item,correct){if(answered)return;answered=true;if(item===correct){stars++;$("starCount").textContent=stars;$("levelName").textContent=stars>=15?"Superstar":stars>=7?"Explorer":"Beginner";button.classList.add("correct");setFeedback("🎉 Brilliant! You got it!");$("starDisplay").textContent="★ ".repeat(Math.min(stars,10));say("Brilliant! "+correct[1]+". Well done!")}else{button.classList.add("wrong");setFeedback("😊 Good try! Let's learn and try again.");say("Good try! The answer is "+correct[1])}}
-function selectGame(name){game=name;lessonIndex=0;questionIndex=0;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===name));renderLesson();renderQuiz()}
+function selectGame(name){game=name;lessonIndex=0;questionIndex=0;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===name));renderLesson();renderQuiz();say(lessons[game].title+". Let's learn "+currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])}
 document.querySelectorAll("[data-game]").forEach(button=>button.addEventListener("click",()=>selectGame(button.dataset.game)));
 $("speakWord").addEventListener("click",()=>say(currentItems()[lessonIndex][1]));
 $("speakSentence").addEventListener("click",()=>say(currentItems()[lessonIndex][2]));
-$("nextLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+1)%currentItems().length;renderLesson()});
-$("previousLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+currentItems().length-1)%currentItems().length;renderLesson()});
-$("nextQuestion").addEventListener("click",()=>{questionIndex++;renderQuiz()});
-$("stopVoice").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel()});
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").then(()=>{$("offlineStatus").textContent="✓ Offline learning is ready after the first visit"}).catch(()=>$("offlineStatus").textContent="Offline setup will be available when hosted over HTTPS"))}else{$("offlineStatus").textContent="Open in a supported browser for offline installation"}
+$("nextLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+1)%currentItems().length;renderLesson();say(currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])});
+$("previousLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+currentItems().length-1)%currentItems().length;renderLesson();say(currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])});
+$("nextQuestion").addEventListener("click",()=>{questionIndex++;renderQuiz();say($("question").textContent)});
+$("stopVoice").addEventListener("click",async()=>{try{if(Capacitor.isNativePlatform())await TextToSpeech.stop();if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(error){console.warn("Could not stop speech.",error)}});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").then(()=>$("offlineStatus").textContent="✓ Offline learning is ready after the first visit").catch(()=>$("offlineStatus").textContent="Offline setup will be available when hosted over HTTPS"))}else{$("offlineStatus").textContent="Open in a supported browser for offline installation"}
 renderLesson();renderQuiz();
