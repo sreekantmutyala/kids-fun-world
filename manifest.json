@@ -1,0 +1,12 @@
+{
+  "name": "Kids Fun World",
+  "short_name": "Kids Fun",
+  "description": "A colourful offline learning game for young children.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f3ff",
+  "theme_color": "#6554d9",
+  "icons": []
+}
