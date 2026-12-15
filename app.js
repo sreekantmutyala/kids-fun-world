@@ -1,6 +1,3 @@
-import { Capacitor } from "@capacitor/core";
-import { TextToSpeech } from "@capacitor-community/text-to-speech";
-
 const lessons={
  animals:{title:"Animal friends",items:[["🦁","Lion","A lion is a big wild cat."],["🐘","Elephant","An elephant has a long trunk."],["🐵","Monkey","A monkey likes to climb."],["🐶","Dog","A dog can be a friendly pet."],["🐱","Cat","A cat says meow."],["🐯","Tiger","A tiger has stripes."],["🐰","Rabbit","A rabbit has long ears."],["🐼","Panda","A panda loves to eat bamboo."]]},
  numbers:{title:"Number time",items:[["1️⃣","One","One is the first number."],["2️⃣","Two","Two eyes help us see."],["3️⃣","Three","A triangle has three sides."],["4️⃣","Four","A car has four wheels."],["5️⃣","Five","We have five fingers on one hand."],["6️⃣","Six","Six comes after five."],["7️⃣","Seven","Seven days make a week."],["8️⃣","Eight","An octopus has eight arms."],["9️⃣","Nine","Nine comes before ten."],["🔟","Ten","We can count to ten!"]]},
@@ -15,9 +12,8 @@ function setFeedback(text){$("feedback").textContent=text}
 async function say(text){
  if(!text)return;
  try{
-  if(Capacitor.isNativePlatform()){
-   await TextToSpeech.stop();
-   await TextToSpeech.speak({text,lang:"en-IN",rate:0.88,pitch:1.08,volume:1.0,queueStrategy:0});
+  if(window.KidsFunTTS?.isNative){
+   await window.KidsFunTTS.speak(text);
    return;
   }
  }catch(error){console.warn("Native text-to-speech failed; trying browser voice.",error)}
@@ -52,6 +48,6 @@ $("speakSentence").addEventListener("click",()=>say(currentItems()[lessonIndex][
 $("nextLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+1)%currentItems().length;renderLesson();say(currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])});
 $("previousLesson").addEventListener("click",()=>{lessonIndex=(lessonIndex+currentItems().length-1)%currentItems().length;renderLesson();say(currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])});
 $("nextQuestion").addEventListener("click",()=>{questionIndex++;renderQuiz();say($("question").textContent)});
-$("stopVoice").addEventListener("click",async()=>{try{if(Capacitor.isNativePlatform())await TextToSpeech.stop();if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(error){console.warn("Could not stop speech.",error)}});
+$("stopVoice").addEventListener("click",async()=>{try{if(window.KidsFunTTS?.isNative)await window.KidsFunTTS.stop();if("speechSynthesis" in window)window.speechSynthesis.cancel()}catch(error){console.warn("Could not stop speech.",error)}});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").then(()=>$("offlineStatus").textContent="✓ Offline learning is ready after the first visit").catch(()=>$("offlineStatus").textContent="Offline setup will be available when hosted over HTTPS"))}else{$("offlineStatus").textContent="Open in a supported browser for offline installation"}
 renderLesson();renderQuiz();
