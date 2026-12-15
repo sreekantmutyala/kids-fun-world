@@ -16,16 +16,20 @@ async function build() {
     fs.copyFileSync(source, path.join(output, file));
   }
 
+  const indexPath = path.join(output, "index.html");
+  const index = fs.readFileSync(indexPath, "utf8");
+  fs.writeFileSync(indexPath, index.replace('src="app.js"', 'src="native-app.js"'));
+
   await esbuild.build({
-    entryPoints: [path.join(root, "app.js")],
-    outfile: path.join(output, "app.js"),
+    entryPoints: [path.join(root, "native-entry.js")],
+    outfile: path.join(output, "native-app.js"),
     bundle: true,
     platform: "browser",
     format: "iife",
     target: ["es2020"]
   });
 
-  console.log("Kids Fun World web files and voice plugin prepared in www/");
+  console.log("Kids Fun World Android web assets and native voice plugin prepared in www/");
 }
 
 build().catch(error => { console.error(error); process.exit(1); });
