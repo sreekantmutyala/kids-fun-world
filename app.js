@@ -6,7 +6,7 @@ const lessons={
  fruits:{title:"Yummy fruits",items:[["🍎","Apple","An apple is crunchy."],["🍌","Banana","A banana is soft and sweet."],["🍇","Grapes","Grapes grow in bunches."],["🥭","Mango","A mango is a sweet fruit."],["🍊","Orange","An orange is juicy."],["🍉","Watermelon","A watermelon is big and juicy."]]},
  vehicles:{title:"Things that go",items:[["🚗","Car","A car travels on roads."],["🚌","Bus","A bus can carry many people."],["🚲","Bicycle","A bicycle has two wheels."],["🚂","Train","A train runs on tracks."],["✈️","Aeroplane","An aeroplane flies in the sky."],["🚢","Ship","A ship travels on water."]]}
 };
-let game="animals",lessonIndex=0,questionIndex=0,stars=0,answered=false;
+let game="animals",lessonIndex=0,questionIndex=0,stars=Number(localStorage.getItem("kfw-stars")||0),answered=false;
 const $=id=>document.getElementById(id);
 function setFeedback(text){$("feedback").textContent=text}
 async function say(text){
@@ -40,8 +40,8 @@ function renderQuiz(){
  choices.forEach(item=>{const button=document.createElement("button");button.className="answer";const emoji=document.createElement("span");emoji.className="answer-emoji";emoji.textContent=item[0];const label=document.createElement("span");label.textContent=item[1];button.append(emoji,label);button.addEventListener("click",()=>chooseAnswer(button,item,correct));$("answers").append(button)});
  setFeedback("Tap the right answer!");
 }
-function chooseAnswer(button,item,correct){if(answered)return;answered=true;if(item===correct){stars++;$("starCount").textContent=stars;$("levelName").textContent=stars>=15?"Superstar":stars>=7?"Explorer":"Beginner";button.classList.add("correct");setFeedback("🎉 Brilliant! You got it!");$("starDisplay").textContent="★ ".repeat(Math.min(stars,10));say("Brilliant! "+correct[1]+". Well done!")}else{button.classList.add("wrong");setFeedback("😊 Good try! Let's learn and try again.");say("Good try! The answer is "+correct[1])}}
-function selectGame(name){game=name;lessonIndex=0;questionIndex=0;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===name));renderLesson();renderQuiz();say(lessons[game].title+". Let's learn "+currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])}
+function chooseAnswer(button,item,correct){if(answered)return;answered=true;if(item===correct){stars++;localStorage.setItem("kfw-stars",String(stars));$("starCount").textContent=stars;$("levelName").textContent=stars>=15?"Superstar":stars>=7?"Explorer":"Beginner";button.classList.add("correct");setFeedback("🎉 Brilliant! You got it!");$("starDisplay").textContent="★ ".repeat(Math.min(stars,10));say("Brilliant! "+correct[1]+". Well done!")}else{button.classList.add("wrong");setFeedback("😊 Good try! Let's learn and try again.");say("Good try! The answer is "+correct[1])}}
+function selectGame(name){game=name;lessonIndex=0;questionIndex=0;document.querySelectorAll("[data-game]").forEach(b=>b.classList.toggle("active",b.dataset.game===name));$("starCount").textContent=stars;$("levelName").textContent=stars>=15?"Superstar":stars>=7?"Explorer":"Beginner";$("starDisplay").textContent="★ ".repeat(Math.min(stars,10))||"☆ ☆ ☆ ☆ ☆";renderLesson();renderQuiz();say(lessons[game].title+". Let's learn "+currentItems()[lessonIndex][1]+". "+currentItems()[lessonIndex][2])}
 document.querySelectorAll("[data-game]").forEach(button=>button.addEventListener("click",()=>selectGame(button.dataset.game)));
 $("speakWord").addEventListener("click",()=>say(currentItems()[lessonIndex][1]));
 $("speakSentence").addEventListener("click",()=>say(currentItems()[lessonIndex][2]));
