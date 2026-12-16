@@ -4,7 +4,7 @@ const esbuild = require("esbuild");
 
 const root = path.resolve(__dirname, "..");
 const output = path.join(root, "www");
-const files = ["index.html", "style.css", "manifest.json", "service-worker.js"];
+const files = ["index.html", "style.css", "manifest.json", "service-worker.js", "phase2.js"];
 
 async function build() {
   fs.rmSync(output, { recursive: true, force: true });
